@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kalkulačka celého bytu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F5F7FB;color:#12233F;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:Poppins,Inter,system-ui,sans-serif;color:#0B2A5B;margin:0 0 .5rem;line-height:1.25}
+.pe-top{background:#0B2A5B;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pe-top b{font-family:Poppins,Inter,sans-serif;font-size:15px;letter-spacing:.2px}
+.pe-top span{font-size:12px;color:#E8BB4C;font-weight:600}
+.pe-wrap{max-width:760px;margin:0 auto;padding:16px}
+.pe-card{background:#fff;border:1px solid #D5DCE7;border-radius:14px;padding:16px;margin-bottom:16px;break-inside:avoid}
+.pe-lead{color:#56627A;margin:0 0 .75rem}
+.pe-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:560px){.pe-grid{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:13px;font-weight:600;color:#12233F;margin-bottom:4px}
+input,select{width:100%;min-height:44px;padding:8px 10px;font:inherit;border:1px solid #D5DCE7;border-radius:10px;background:#fff;color:#12233F}
+input:focus,select:focus,button:focus-visible{outline:3px solid #F5A200;outline-offset:1px}
+.pe-btn{min-height:46px;padding:10px 18px;border:0;border-radius:10px;background:#F5A200;color:#0B2A5B;font:700 16px Poppins,Inter,sans-serif;cursor:pointer;width:100%}
+.pe-btn.sec{background:#E3EAF5;font-weight:600}
+.pe-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pe-actions .pe-btn{flex:1 1 180px}
+.pe-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.pe-kpi{background:#E3EAF5;border-radius:12px;padding:12px}
+.pe-kpi small{display:block;color:#56627A;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.pe-kpi strong{font:700 22px Poppins,Inter,sans-serif;color:#0B2A5B;overflow-wrap:anywhere}
+.pe-kpi.full{grid-column:1/-1}
+.pe-ok{background:#E6F3EC;border-left:5px solid #2E7D5B;padding:10px 12px;border-radius:8px;margin:8px 0}
+.pe-warn{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 12px;border-radius:8px;margin:8px 0;color:#7A1812}
+.pe-note{background:#FFF3D6;border-left:5px solid #E8BB4C;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.pe-small{font-size:13px;color:#56627A}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #D5DCE7;padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#E3EAF5;color:#0B2A5B}
+.pe-scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600;color:#0B2A5B;min-height:44px;display:flex;align-items:center}
+.pe-hidden{display:none}
+@media print{
+ @page{size:210mm 297mm;margin:0}
+ body{background:#fff;padding:14mm}
+ .pe-btn,.pe-actions,.pe-form{display:none!important}
+ .pe-top{background:#fff;color:#0B2A5B;border-bottom:2px solid #0B2A5B;padding:0 0 6px}
+ .pe-card{border:1px solid #bbb}
+}
+
+.pe-room{border:1px solid #D5DCE7;border-radius:12px;padding:12px;margin-bottom:12px;background:#F5F7FB}
+.pe-room h3{font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pe-g4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:560px){.pe-g4{grid-template-columns:repeat(4,1fr)}}
+.pe-app{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;background:#fff;border:1px solid #D5DCE7;border-radius:10px;padding:8px;margin-top:8px}
+.pe-app .nm{grid-column:1/-1;font-weight:600;color:#0B2A5B;display:flex;justify-content:space-between;gap:8px}
+@media(min-width:560px){.pe-app{grid-template-columns:1fr 1fr 1fr}}
+.pe-x{background:none;border:0;color:#B3261E;font-weight:700;cursor:pointer;min-height:44px;min-width:44px}
+.pe-add{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+@media(min-width:560px){.pe-add{grid-template-columns:2fr 1fr}}
+.pe-line{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;border-bottom:1px solid #D5DCE7;padding:8px 0}
+.pe-line .nm{grid-column:1/-1;font-weight:600}
+.pe-line .sum{text-align:right;font-weight:600}
+@media(min-width:560px){.pe-line{grid-template-columns:3fr 1fr 1.2fr 1.2fr}.pe-line .nm{grid-column:auto}}
+.pe-tot{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px}
+.pe-tot.big{font:700 20px Poppins,Inter,sans-serif;color:#0B2A5B;border-top:2px solid #0B2A5B;margin-top:6px;padding-top:10px}
+.pe-rn{white-space:nowrap}
+.pe-lt th:nth-child(2),.pe-lt td:nth-child(2),.pe-lt th:nth-child(3),.pe-lt td:nth-child(3){text-align:left}
+</style>
+</head>
+<body>
+<div class="pe-top"><b>Příručka elektrikáře · Česká edice</b><span>Kalkulačka celého bytu</span></div>
+<div class="pe-wrap">
+ <div class="pe-card">
+  <h1>Kalkulačka celého bytu</h1>
+  <p class="pe-lead">Přidej místnosti, světla, zásuvky a spotřebiče. Nástroj navrhne okruhy (jistič a kabel), hlavní jistič, velikost rozvaděče, seznam materiálu s množstvím a rozpočet.</p>
+  <div class="pe-note"><strong>Orientační výpočet — ověř podle aktuálních norem a dokumentace výrobce.</strong> Ověř podle aktuálního znění norem; obsah je pomůcka, ne revizní zpráva. Práce na elektrických zařízeních smí provádět jen osoba s odpovídající odbornou způsobilostí (NV 194/2022 Sb.). Nikdy nepracuj pod napětím.</div>
+  <div class="pe-actions"><button class="pe-btn sec" id="demo" type="button">Načíst ukázkový projekt B90 (bungalov 90 m²)</button><button class="pe-btn sec" id="clr" type="button">Vymazat vše</button></div>
+ </div>
+
+ <div class="pe-card pe-form">
+  <h2>1 · Místnosti</h2>
+  <div id="rooms"></div>
+  <div class="pe-add"><div><label for="newtyp">Typ místnosti</label><select id="newtyp"></select></div><div style="align-self:end"><button class="pe-btn" id="addroom" type="button">Přidat místnost</button></div></div>
+ </div>
+
+ <div class="pe-card pe-form">
+  <details>
+   <summary>2 · Předpoklady výpočtu (můžeš upravit)</summary>
+   <div class="pe-g4" style="margin-top:8px">
+    <div><label for="a_met">Uložení kabelů</label><select id="a_met"><option value="omitka">Pod omítkou</option><option value="trubka">V trubce ve zdi</option><option value="povrch">Na povrchu</option></select></div>
+    <div><label for="a_ph">Přípojka</label><select id="a_ph"><option value="auto">Automaticky</option><option value="1f">1fázová</option><option value="3f">3fázová</option></select></div>
+    <div><label for="a_maxsv">Max. světel na okruh</label><input id="a_maxsv" type="number" min="1" value="15"></div>
+    <div><label for="a_maxzas">Max. zásuvek na okruh</label><input id="a_maxzas" type="number" min="1" value="10"></div>
+    <div><label for="a_msv">Kabel na světlo (m)</label><input id="a_msv" type="number" min="1" step="any" value="6"></div>
+    <div><label for="a_mzas">Kabel na zásuvku (m)</label><input id="a_mzas" type="number" min="1" step="any" value="5"></div>
+    <div><label for="a_home">Přívod z rozvaděče (m)</label><input id="a_home" type="number" min="0" step="any" value="8"></div>
+    <div><label for="a_wsv">Příkon světla (W)</label><input id="a_wsv" type="number" min="1" value="40"></div>
+    <div><label for="a_wz">Souběžný příkon zás. okruhu (W)</label><input id="a_wz" type="number" min="1" value="1000"></div>
+    <div><label for="a_ks">Souběžnost dalších spotřebičů (%)</label><input id="a_ks" type="number" min="10" max="100" value="60"></div>
+    <div><label for="a_rez">Rezerva hlavního jističe (%)</label><input id="a_rez" type="number" min="0" max="200" value="60"></div>
+    <div><label for="a_ovr">Příkon ručně (W, volitelně)</label><input id="a_ovr" type="number" min="0" placeholder="z projektu / smlouvy"></div>
+   </div>
+   <p class="pe-small">Okruhy světel a zásuvek se počítají s rozloženou zátěží (úbytek napětí z poloviny délky okruhu). Rezerva v rozvaděči 20 %.</p>
+  </details>
+  <div class="pe-actions"><button class="pe-btn" id="go" type="button">Navrhnout instalaci</button></div>
+ </div>
+
+ <div id="result" aria-live="polite"></div>
+
+ <div class="pe-card" id="foot">
+  <h2>Další krok</h2>
+  <p>Zkontroluj návrh s projektem nebo se zadáním zákazníka, dopiš ceny, vytiskni a ulož jako PDF. Jednotlivý okruh můžeš přepočítat v „Kalkulačce okruhů a kabelů“ (Bonus 7).</p>
+ </div>
+</div>
+
+<script id="logic">
+(function(root){
+ var SECTIONS=[1.5,2.5,4,6,10];
+ var BREAKERS=[6,10,16,20,25,32,40,50,63];
+ /* data-validar="tecnico-checo": zjednodušené Iz (A), Cu/PVC, 30 °C; [mm2: 1,5 2,5 4 6 10] */
+ var IZ={
+  trubka:{n:"V trubce ve zdi",2:[14.5,19.5,26,34,46],3:[13,17.5,23,31,42]},
+  omitka:{n:"Pod omítkou",2:[14,18.5,25,32,43],3:[13,17.5,23,29,39]},
+  povrch:{n:"Na povrchu",2:[19.5,27,36,46,63],3:[17.5,24,32,41,57]},
+  zem:{n:"V zemi",2:[22,29,38,47,63],3:[18,24,31,39,52]}
+ };
+ var GAMMA=48, DU_MAX=3;
+ function fmt(x,d){return Number(x).toLocaleString("cs-CZ",{minimumFractionDigits:d==null?0:d,maximumFractionDigits:d==null?0:d});}
+ function calc(o){
+  var notes=[], warns=[];
+  var P=+o.P, L=+o.L, cos=+o.cos||1, phase=o.phase, type=o.type, m=o.method;
+  if(!(P>0)||!(L>0)||!IZ[m]) return {error:"Zadej kladný příkon a délku vedení."};
+  if(!(cos>=0.5&&cos<=1)) cos=1;
+  if(phase==="3f"&&type!=="spotrebic"){phase="1f";notes.push("Okruhy světel a zásuvek se v bytě a domě zapojují jednofázově (230 V). Počítáno jako 1fázový okruh.");}
+  var n3=phase==="3f", U=n3?400:230;
+  var Ib=n3?P/(Math.sqrt(3)*U*cos):P/(U*cos);
+  var cap=type==="svetlo"?10:(type==="zasuvka"?16:63);
+  var minIn=type==="svetlo"?10:(type==="zasuvka"?16:6);
+  var minS=type==="svetlo"?0:(type==="zasuvka"?1:0);
+  var In=null;
+  for(var i=0;i<BREAKERS.length;i++){ if(BREAKERS[i]>=Ib&&BREAKERS[i]>=minIn){In=BREAKERS[i];break;} }
+  if(In==null||In>cap){
+   var maxI=cap*(n3?Math.sqrt(3)*U*cos:U*cos);
+   return {error:"Proud "+fmt(Ib,1)+" A je pro "+(type==="svetlo"?"světelný okruh":"zásuvkový okruh")+" příliš velký (strop B"+cap+"). Rozděl zátěž na více okruhů (max. cca "+fmt(maxI,0)+" W na okruh), nebo zvol odvětví „Spotřebič“ pro samostatný okruh.",Ib:Ib};
+  }
+  if(In>=16&&minS<1) minS=1; // od B16 vždy min. 2,5 mm² (konvence)
+  var col=IZ[m][n3?3:2], chosen=-1, byIz=-1, du=0, duPct=0;
+  for(var k=minS;k<SECTIONS.length;k++){
+   if(col[k]<In) continue;
+   if(byIz<0) byIz=k;
+   var d=n3?Math.sqrt(3)*Ib*L*cos/(GAMMA*SECTIONS[k]):2*Ib*L*cos/(GAMMA*SECTIONS[k]);
+   var pct=d/U*100;
+   if(pct<=DU_MAX){chosen=k;du=d;duPct=pct;break;}
+  }
+  var dropWarn=false;
+  if(chosen<0){
+   if(byIz<0) return {error:"Ani vodič 10 mm² nevyhoví jističi B"+In+" v tomto uložení. Zvol jiný způsob uložení, kratší trasu nebo konzultuj s oprávněným technikem.",Ib:Ib};
+   chosen=SECTIONS.length-1; // největší nabízený
+   du=n3?Math.sqrt(3)*Ib*L*cos/(GAMMA*10):2*Ib*L*cos/(GAMMA*10); duPct=du/U*100; dropWarn=true;
+   warns.push("Úbytek napětí přesahuje "+DU_MAX+" % i u 10 mm². Trasa je příliš dlouhá pro tuto kalkulačku — navrhni větší průřez podle projektu.");
+  }
+  var S=SECTIONS[chosen];
+  var sizingNote=(chosen>byIz)?"Průřez byl zvětšen kvůli úbytku napětí (nad "+DU_MAX+" % by byl menší průřez nevyhovující).":"";
+  if(sizingNote) notes.push(sizingNote);
+  var Sstr=String(S).replace(".",",");
+  return {phase:phase,n3:n3,U:U,Ib:Ib,In:In,S:S,Iz:col[chosen],du:du,duPct:duPct,dropWarn:dropWarn,
+   breaker:(n3?"3× ":"1× ")+"B"+In,
+   cable:"CYKY-J "+(n3?"5":"3")+"×"+Sstr+" mm²",
+   notes:notes,warns:warns};
+ }
+ var api={calc:calc,IZ:IZ,SECTIONS:SECTIONS,BREAKERS:BREAKERS,fmt:fmt};
+ if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.PE_CALC=api;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+
+<script id="plan">
+(function(root){
+ var C=root.PE_CALC||(typeof module!=="undefined"?module.exports:null);
+ var ROOM_TYPES=["Obývací pokoj","Obývací pokoj + kuchyň","Kuchyň","Ložnice","Dětský pokoj","Pracovna","Koupelna","WC","Chodba","Předsíň","Technická místnost","Komora","Garáž","Balkón / terasa"];
+ var APPS={
+  varna:{n:"Varná deska",W:7000,ph:"3f",L:12},
+  trouba:{n:"Trouba",W:3000,ph:"1f",L:12},
+  pracka:{n:"Pračka",W:2300,ph:"1f",L:10},
+  mycka:{n:"Myčka",W:2000,ph:"1f",L:10},
+  susicka:{n:"Sušička",W:2500,ph:"1f",L:10},
+  bojler:{n:"Bojler",W:2000,ph:"1f",L:10},
+  klima:{n:"Klimatizace",W:1500,ph:"1f",L:12},
+  wallbox:{n:"Wallbox",W:11000,ph:"3f",L:20},
+  jiny:{n:"Jiný spotřebič",W:2000,ph:"1f",L:10}
+ };
+ function ceilDiv(a,b){return Math.ceil(a/b);}
+ function plan(s){
+  var out={okruhy:[],warns:[],notes:[]};
+  var rooms=s.rooms, a=s.a;
+  var totSv=0,totZas=0,totVyp=0,totArea=0,allApps=[];
+  rooms.forEach(function(r){
+   totSv+=+r.sv||0; totZas+=+r.zas||0; totVyp+=+r.vyp||0; totArea+=+r.plocha||0;
+   (r.apps||[]).forEach(function(x){allApps.push({room:r.typ,n:x.n,W:+x.W,L:+x.L,ph:x.ph});});
+  });
+  var has3=allApps.some(function(x){return x.ph==="3f"});
+  var inst3=a.ph==="3f"||(a.ph==="auto"&&has3);
+  var n3=0;
+  function addCirc(nazev,mist,typ,P,Lcable,Leff,phase,pts){
+   var r=C.calc({P:P,phase:phase,L:Leff,method:a.met,type:typ,cos:1});
+   var o={nazev:nazev,mist:mist,typ:typ,P:P,delka:Lcable,pts:pts||0};
+   if(r.error){o.error=r.error;out.warns.push(nazev+": "+r.error);}
+   else{o.r=r;if(r.duPct>3||r.dropWarn)out.warns.push(nazev+": úbytek napětí "+C.fmt(r.duPct,1)+" % je nad 3 %.");}
+   out.okruhy.push(o);
+  }
+  function split(total,max){var n=total>0?ceilDiv(total,max):0,res=[];for(var i=0;i<n;i++){var base=Math.floor(total/n),extra=i<total%n?1:0;res.push(base+extra);}return res;}
+  function roomsFor(field,idx,parts){ // místnosti pro okruh idx podle kumulativních hranic
+   var start=0,i;for(i=0;i<idx;i++)start+=parts[i];var end=start+parts[idx],cum=0,names=[];
+   rooms.forEach(function(r){var c=+r[field]||0;if(c>0&&cum<end&&cum+c>start)names.push(r.typ);cum+=c;});
+   return names.filter(function(v,i,arr){return arr.indexOf(v)===i}).join(", ");
+  }
+  var svParts=split(totSv,a.maxsv), zParts=split(totZas,a.maxzas);
+  svParts.forEach(function(p,i){addCirc("Osvětlení "+(svParts.length>1?(i+1):""),roomsFor("sv",i,svParts),"svetlo",p*a.wsv,p*a.msv+a.home,(p*a.msv+a.home)/2,"1f",p);});
+  zParts.forEach(function(p,i){addCirc("Zásuvky "+(zParts.length>1?(i+1):""),roomsFor("zas",i,zParts),"zasuvka",2300,p*a.mzas+a.home,(p*a.mzas+a.home)/2,"1f",p);});
+  allApps.forEach(function(x){
+   var ph=inst3?x.ph:"1f";
+   if(!inst3&&x.ph==="3f")out.notes.push(x.n+" je 3fázový spotřebič; při 1fázové přípojce počítán jednofázově.");
+   addCirc(x.n,x.room,"spotrebic",x.W,x.L+a.home,x.L+a.home,ph,0);
+  });
+  out.okruhy.forEach(function(o,i){o.no=i+1;o.nazev=o.nazev.trim();});
+  // příkon
+  var sorted=allApps.slice().sort(function(p,q){return q.W-p.W});
+  var Psp=0;sorted.forEach(function(x,i){Psp+=x.W*(i===0?1:a.ks/100);});
+  var Pcalc=totSv*a.wsv+zParts.length*a.wz+Psp;
+  var P=a.ovr>0?a.ovr:Pcalc;
+  out.Pcalc=Pcalc;out.P=P;out.Povr=a.ovr>0;out.inst3=inst3;
+  var Ib=inst3?P/(Math.sqrt(3)*400):P/230;
+  var need=Ib*(1+a.rez/100);
+  var maxIn=0;out.okruhy.forEach(function(o){if(o.r&&o.r.In>maxIn)maxIn=o.r.In;});
+  var MAIN=[16,20,25,32,40,50,63],main=null;
+  for(var i=0;i<MAIN.length;i++){if(MAIN[i]>=need&&MAIN[i]>=maxIn){main=MAIN[i];break;}}
+  out.Ib=Ib;out.main=main;
+  if(!main)out.warns.push("Hlavní jistič vychází nad 63 A. Řeš s projektantem a distributorem (rezervovaný příkon).");
+  // rozvaděč
+  var mod=[],tot=0;
+  var mMain=inst3?3:2;tot+=mMain;mod.push(["Hlavní jistič",mMain]);
+  var n1=0,n3c=0;out.okruhy.forEach(function(o){if(!o.r)return;if(o.r.n3)n3c++;else n1++;});
+  var mJ=n1*1+n3c*3;tot+=mJ;mod.push(["Jističe okruhů ("+n1+"× 1pól, "+n3c+"× 3pól)",mJ]);
+  var g1=ceilDiv(n1,4),rcdSz1=inst3?4:2;
+  var mR=g1*rcdSz1+n3c*4;tot+=mR;mod.push(["Proudové chrániče 30 mA ("+g1+"× skupina 1f okruhů, "+n3c+"× 3f)",mR]);
+  var need2=Math.ceil(tot*1.2),SIZES=[12,24,36,48,72],enc=null;
+  for(var j=0;j<SIZES.length;j++){if(SIZES[j]>=need2){enc=SIZES[j];break;}}
+  out.mod=mod;out.modTotal=tot;out.modNeed=need2;out.enc=enc;out.g1=g1;out.rcdSz1=rcdSz1;out.n1=n1;out.n3c=n3c;
+  if(!enc)out.warns.push("Počet modulů přesahuje 72. Použij více rozvaděčů podle projektu.");
+  // materiál
+  var cab={},jis={},mat=[];
+  out.okruhy.forEach(function(o){if(!o.r)return;cab[o.r.cable]=(cab[o.r.cable]||0)+o.delka;var k=(o.r.n3?"Jistič 3pól B":"Jistič 1pól B")+o.r.In;jis[k]=(jis[k]||0)+1;});
+  Object.keys(cab).sort().forEach(function(k){mat.push({n:"Kabel "+k,u:"m",q:Math.ceil(cab[k]*1.1)});});
+  mat.push({n:"Hlavní jistič "+(inst3?"3pól":"1pól+N")+(main?" "+main+" A":""),u:"ks",q:1});
+  Object.keys(jis).sort().forEach(function(k){mat.push({n:k,u:"ks",q:jis[k]});});
+  if(g1)mat.push({n:"Proudový chránič "+(inst3?"4pól":"2pól")+" 30 mA (pro skupinu max. 4 okruhů)",u:"ks",q:g1});
+  if(n3c)mat.push({n:"Proudový chránič 4pól 30 mA (pro 3fázový okruh)",u:"ks",q:n3c});
+  if(enc)mat.push({n:"Rozvaděč / skříň na "+enc+" modulů",u:"ks",q:1});
+  mat.push({n:"Zásuvka (přístroj + rámeček)",u:"ks",q:totZas});
+  mat.push({n:"Vypínač / přepínač (přístroj + rámeček)",u:"ks",q:totVyp});
+  mat.push({n:"Krabice přístrojová",u:"ks",q:totZas+totVyp});
+  mat.push({n:"Krabice odbočná",u:"ks",q:rooms.length});
+  mat.push({n:"Svítidlo / světelný vývod",u:"ks",q:totSv});
+  mat.push({n:"Svorky na vodiče (odhad ≈ 3 na bod)",u:"ks",q:(totSv+totZas+totVyp)*3});
+  if(allApps.length)mat.push({n:"Vývod / krabice pro spotřebiče",u:"ks",q:allApps.length});
+  out.mat=mat.filter(function(x){return x.q>0});
+  out.totals={sv:totSv,zas:totZas,vyp:totVyp,area:totArea,rooms:rooms.length,apps:allApps.length};
+  return out;
+ }
+ var api={plan:plan,APPS:APPS,ROOM_TYPES:ROOM_TYPES};
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PE_PLAN=api;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var C=window.PE_CALC,PL=window.PE_PLAN,fmt=C.fmt;
+ var rooms=[],prices={},lastPlan=null;
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+ $('newtyp').innerHTML=PL.ROOM_TYPES.map(function(t){return '<option>'+t+'</option>'}).join('');
+ function newRoom(typ,plocha,sv,zas,vyp){return {typ:typ,plocha:plocha||"",sv:sv==null?2:sv,zas:zas==null?4:zas,vyp:vyp==null?1:vyp,apps:[]};}
+ function renderRooms(){
+  var h='';
+  rooms.forEach(function(r,i){
+   h+='<div class="pe-room"><h3><span>'+(i+1)+' · '+esc(r.typ)+'</span><button class="pe-x" data-del="'+i+'" type="button" aria-label="Smazat místnost">✕</button></h3>'+
+    '<div class="pe-g4">'+
+    '<div><label>Plocha (m²)</label><input type="number" min="0" step="any" value="'+esc(r.plocha)+'" data-r="'+i+'" data-f="plocha"></div>'+
+    '<div><label>Světla (ks)</label><input type="number" min="0" value="'+r.sv+'" data-r="'+i+'" data-f="sv"></div>'+
+    '<div><label>Zásuvky (ks)</label><input type="number" min="0" value="'+r.zas+'" data-r="'+i+'" data-f="zas"></div>'+
+    '<div><label>Vypínače (ks)</label><input type="number" min="0" value="'+r.vyp+'" data-r="'+i+'" data-f="vyp"></div></div>';
+   r.apps.forEach(function(x,j){
+    h+='<div class="pe-app"><div class="nm"><span>'+esc(x.n)+'</span><button class="pe-x" data-delapp="'+i+','+j+'" type="button" aria-label="Odebrat spotřebič">✕</button></div>'+
+     '<div><label>Příkon (W)</label><input type="number" min="1" value="'+x.W+'" data-r="'+i+'" data-a="'+j+'" data-f="W"></div>'+
+     '<div><label>Vedení (m)</label><input type="number" min="1" value="'+x.L+'" data-r="'+i+'" data-a="'+j+'" data-f="L"></div>'+
+     '<div><label>Fáze</label><select data-r="'+i+'" data-a="'+j+'" data-f="ph"><option value="1f"'+(x.ph==="1f"?" selected":"")+'>230 V · 1f</option><option value="3f"'+(x.ph==="3f"?" selected":"")+'>400 V · 3f</option></select></div></div>';
+   });
+   h+='<div class="pe-add"><div><label>Přidat spotřebič</label><select id="sel'+i+'">'+Object.keys(PL.APPS).map(function(k){return '<option value="'+k+'">'+PL.APPS[k].n+'</option>'}).join('')+'</select></div><div style="align-self:end"><button class="pe-btn sec" data-addapp="'+i+'" type="button">+ Spotřebič</button></div></div></div>';
+  });
+  $('rooms').innerHTML=h||'<p class="pe-small">Zatím žádná místnost. Přidej první níže.</p>';
+ }
+ $('rooms').addEventListener('input',function(e){
+  var t=e.target,i=t.getAttribute('data-r');if(i==null)return;var f=t.getAttribute('data-f'),j=t.getAttribute('data-a');
+  if(j!=null)rooms[i].apps[j][f]=f==='ph'?t.value:(parseFloat(t.value)||0);else rooms[i][f]=f==='plocha'?t.value:(parseInt(t.value,10)||0);
+ });
+ $('rooms').addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'&&t.getAttribute('data-f')==='ph'){var i=t.getAttribute('data-r'),j=t.getAttribute('data-a');rooms[i].apps[j].ph=t.value;}});
+ $('rooms').addEventListener('click',function(e){
+  var t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-del')){rooms.splice(+t.getAttribute('data-del'),1);renderRooms();}
+  else if(t.hasAttribute('data-delapp')){var p=t.getAttribute('data-delapp').split(',');rooms[p[0]].apps.splice(p[1],1);renderRooms();}
+  else if(t.hasAttribute('data-addapp')){var i=+t.getAttribute('data-addapp'),k=$('sel'+i).value,d=PL.APPS[k];rooms[i].apps.push({n:d.n,W:d.W,L:d.L,ph:d.ph});renderRooms();}
+ });
+ $('addroom').addEventListener('click',function(){var t=$('newtyp').value;rooms.push(newRoom(t,"",t==="WC"||t==="Komora"?1:2,t==="Koupelna"||t==="WC"?2:4,1));renderRooms();});
+ $('clr').addEventListener('click',function(){rooms=[];prices={};$('result').innerHTML='';lastPlan=null;renderRooms();});
+ $('demo').addEventListener('click',function(){
+  rooms=[newRoom("Obývací pokoj + kuchyň",42,3,10,2),newRoom("Chodba",6,2,2,2),newRoom("Ložnice",14,2,5,1),newRoom("Ložnice",12,2,5,1),newRoom("Koupelna",6,2,2,1),newRoom("Technická místnost",10,2,6,1)];
+  rooms[0].apps=[{n:"Varná deska",W:7000,L:12,ph:"3f"},{n:"Klimatizace",W:1500,L:12,ph:"1f"}];
+  rooms[5].apps=[{n:"Bojler",W:2000,L:10,ph:"1f"}];
+  $('a_ovr').value=9200;prices={};renderRooms();run();
+ });
+ function settings(){
+  var g=function(id){return parseFloat($(id).value)};
+  return {met:$('a_met').value,ph:$('a_ph').value,maxsv:g('a_maxsv')||15,maxzas:g('a_maxzas')||10,msv:g('a_msv')||6,mzas:g('a_mzas')||5,home:isNaN(g('a_home'))?8:g('a_home'),wsv:g('a_wsv')||40,wz:g('a_wz')||1000,ks:g('a_ks')||60,rez:isNaN(g('a_rez'))?60:g('a_rez'),ovr:g('a_ovr')||0};
+ }
+ function run(){
+  if(!rooms.length){$('result').innerHTML='<div class="pe-card"><div class="pe-warn">Přidej alespoň jednu místnost.</div></div>';return;}
+  var p=PL.plan({rooms:rooms,a:settings()});lastPlan=p;render(p);
+ }
+ $('go').addEventListener('click',run);
+ var WORK=[["Montáž rozvaděče a hlavního jističe","w1"],["Pokládka kabelů a montáž okruhů","w2"],["Montáž přístrojů a svítidel","w3"],["Ostatní práce","w4"]];
+ function render(p){
+  var h='<div class="pe-card"><h2>Přehled návrhu</h2><div class="pe-res">'+
+   '<div class="pe-kpi"><small>Místností</small><strong>'+p.totals.rooms+'</strong></div>'+
+   '<div class="pe-kpi"><small>Okruhů</small><strong>'+p.okruhy.length+'</strong></div>'+
+   '<div class="pe-kpi"><small>Světla / zásuvky</small><strong>'+p.totals.sv+' / '+p.totals.zas+'</strong></div>'+
+   '<div class="pe-kpi"><small>Příkon'+(p.Povr?' (zadaný)':' (soudobý)')+'</small><strong>'+fmt(p.P,0)+' W</strong></div>'+
+   '<div class="pe-kpi"><small>Hlavní jistič</small><strong>'+(p.main?(p.inst3?'3×':'1×')+p.main+' A':'—')+'</strong></div>'+
+   '<div class="pe-kpi"><small>Rozvaděč</small><strong>'+(p.enc?p.enc+' modulů':'—')+'</strong></div></div>'+
+   '<p class="pe-small">Napájení: '+(p.inst3?'3fázové 400 V':'1fázové 230 V')+' · proud Ib ≈ '+fmt(p.Ib,1)+' A · hlavní jistič je vybrán s rezervou a nejméně na největší jistič okruhů.</p>';
+  p.warns.forEach(function(w){h+='<div class="pe-warn">'+esc(w)+'</div>';});
+  p.notes.forEach(function(w){h+='<div class="pe-note">'+esc(w)+'</div>';});
+  h+='<p class="pe-small" data-validar="tecnico-checo"><strong>Orientační výpočet — ověř podle aktuálních norem a dokumentace výrobce.</strong> Ověř podle aktuálního znění norem; obsah je pomůcka, ne revizní zpráva.</p></div>';
+  h+='<div class="pe-card"><h2>Okruhy</h2><div class="pe-scroll"><table class="pe-lt"><tr><th>#</th><th>Okruh</th><th>Místnosti</th><th>Jistič</th><th>Kabel</th><th>Délka</th><th>ΔU</th></tr>';
+  p.okruhy.forEach(function(o){
+   if(o.error){h+='<tr><td>'+o.no+'</td><td>'+esc(o.nazev)+'</td><td colspan="5" style="text-align:left;color:#B3261E">'+esc(o.error)+'</td></tr>';return;}
+   h+='<tr><td>'+o.no+'</td><td>'+esc(o.nazev)+(o.pts?' ('+o.pts+' ks)':' ('+fmt(o.P,0)+' W)')+'</td><td style="text-align:left">'+esc(o.mist||'')+'</td><td class="pe-rn">'+o.r.breaker+'</td><td class="pe-rn">'+o.r.cable+'</td><td>'+fmt(o.delka,0)+' m</td><td'+(o.r.duPct>3?' style="color:#B3261E;font-weight:700"':'')+'>'+fmt(o.r.duPct,1)+' %</td></tr>';
+  });
+  h+='</table></div></div>';
+  h+='<div class="pe-card"><h2>Rozvaděč</h2><div class="pe-scroll"><table><tr><th>Část</th><th>Modulů</th></tr>'+p.mod.map(function(m){return '<tr><td>'+esc(m[0])+'</td><td>'+m[1]+'</td></tr>'}).join('')+
+   '<tr><th>Celkem</th><th>'+p.modTotal+'</th></tr><tr><td>S rezervou 20 %</td><td>'+p.modNeed+'</td></tr><tr><th>Doporučená skříň</th><th>'+(p.enc?p.enc+' modulů':'—')+'</th></tr></table></div>'+
+   '<p class="pe-small" data-validar="tecnico-checo">Počet chráničů a jejich zapojení (30 mA) je orientační; konkrétní požadavky ověř podle aktuálních norem a projektu.</p></div>';
+  h+='<div class="pe-card"><h2>Seznam materiálu</h2><p class="pe-small">Kabely mají přirážku 10 % na ořez a vedení. Množství je odhad z poctů bodů.</p>';
+  p.mat.forEach(function(m){h+='<div class="pe-line"><div class="nm">'+esc(m.n)+'</div><div class="pe-small">'+m.q+' '+m.u+'</div><div><label>Cena / '+m.u+' (Kč)</label><input type="number" min="0" step="any" data-pm="'+esc(m.n)+'" value="'+(prices['m|'+m.n]||'')+'"></div><div class="sum" data-sum="'+esc(m.n)+'">—</div></div>';});
+  h+='</div>';
+  h+='<div class="pe-card"><h2>Rozpočet</h2><p class="pe-small">Ceny jsou prázdná pole — doplň své vlastní. Žádné tržní ceny nejsou předvyplněné.</p>'+
+   '<div class="pe-grid" style="margin-bottom:8px"><div><label for="sazba">Tvoje hodinová sazba (Kč / hod)</label><input id="sazba" type="number" min="0" step="any" value="'+(prices.sazba||'')+'"></div>'+
+   '<div><label for="marze">Marže (%)</label><input id="marze" type="number" min="0" step="any" value="'+(prices.marze||'')+'"></div></div>';
+  WORK.forEach(function(w){h+='<div class="pe-line"><div class="nm">'+w[0]+'</div><div class="pe-small">hodiny</div><div><label>Počet hodin</label><input type="number" min="0" step="any" data-pw="'+w[1]+'" value="'+(prices['w|'+w[1]]||'')+'"></div><div class="sum" data-wsum="'+w[1]+'">—</div></div>';});
+  h+='<div style="margin-top:10px"><label for="dph">DPH</label><select id="dph"><option value="21"'+(prices.dph==="12"?'':' selected')+'>21 % (základní sazba)</option><option value="12"'+(prices.dph==="12"?' selected':'')+'>12 % (snížená — bytová výstavba)</option></select>'+
+   '<p class="pe-small">Sazbu DPH ověř u svého účetního; 12 % se týká bytové výstavby, jinak 21 %. Není to daňové poradenství.</p></div>'+
+   '<div id="totals"></div>'+
+   '<div class="pe-actions"><button class="pe-btn" onclick="window.print()" type="button">Tisk / Uložit jako PDF</button><button class="pe-btn sec" id="csv" type="button">Exportovat CSV</button></div></div>';
+  $('result').innerHTML=h;
+  $('result').addEventListener('input',onPrice);$('result').addEventListener('change',onPrice);
+  $('csv').addEventListener('click',exportCsv);
+  calcBudget();
+ }
+ function onPrice(e){
+  var t=e.target;
+  if(t.hasAttribute('data-pm'))prices['m|'+t.getAttribute('data-pm')]=t.value;
+  else if(t.hasAttribute('data-pw'))prices['w|'+t.getAttribute('data-pw')]=t.value;
+  else if(t.id==='sazba')prices.sazba=t.value;else if(t.id==='marze')prices.marze=t.value;else if(t.id==='dph')prices.dph=t.value;else return;
+  calcBudget();
+ }
+ function money(x){return fmt(x,2)+' Kč';}
+ var budget={};
+ function calcBudget(){
+  if(!lastPlan)return;
+  var mat=0,work=0,sazba=parseFloat(prices.sazba)||0,marze=parseFloat(prices.marze)||0,dph=prices.dph==="12"?12:21;
+  lastPlan.mat.forEach(function(m){var c=parseFloat(prices['m|'+m.n])||0,s=c*m.q;mat+=s;var el=document.querySelector('[data-sum="'+m.n.replace(/"/g,'\\"')+'"]');if(el)el.textContent=c?money(s):'—';});
+  WORK.forEach(function(w){var hrs=parseFloat(prices['w|'+w[1]])||0,s=hrs*sazba;work+=s;var el=document.querySelector('[data-wsum="'+w[1]+'"]');if(el)el.textContent=(hrs&&sazba)?money(s):'—';});
+  var base=mat+work,mz=base*marze/100,bez=base+mz,d=bez*dph/100,tot=bez+d;
+  budget={mat:mat,work:work,mz:mz,bez:bez,dph:dph,d:d,tot:tot,sazba:sazba,marze:marze};
+  $('totals').innerHTML='<div class="pe-tot"><span>Materiál</span><span>'+money(mat)+'</span></div><div class="pe-tot"><span>Práce</span><span>'+money(work)+'</span></div><div class="pe-tot"><span>Marže ('+fmt(marze,1)+' %)</span><span>'+money(mz)+'</span></div><div class="pe-tot"><span>Celkem bez DPH</span><span>'+money(bez)+'</span></div><div class="pe-tot"><span>DPH '+dph+' %</span><span>'+money(d)+'</span></div><div class="pe-tot big"><span>Celkem s DPH</span><span>'+money(tot)+'</span></div>';
+ }
+ function csvCell(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+ function num(v){return String(Math.round(v*100)/100).replace('.',',');}
+ function exportCsv(){
+  if(!lastPlan)return;var p=lastPlan,rows=[];
+  rows.push(['Kalkulačka celého bytu — orientační výpočet, ověř podle aktuálních norem']);rows.push([]);
+  rows.push(['OKRUHY']);rows.push(['#','Okruh','Místnosti','Jistič','Kabel','Délka (m)','Úbytek napětí (%)']);
+  p.okruhy.forEach(function(o){rows.push(o.r?[o.no,o.nazev,o.mist,o.r.breaker,o.r.cable,num(o.delka),num(o.r.duPct)]:[o.no,o.nazev,o.mist,'chyba',o.error]);});
+  rows.push([]);rows.push(['Hlavní jistič',p.main?(p.inst3?'3x':'1x')+p.main+' A':'']);rows.push(['Rozvaděč (moduly)',p.enc||'']);rows.push([]);
+  rows.push(['MATERIÁL a ROZPOČET']);rows.push(['Položka','Množství','Jednotka','Cena/jedn. (Kč)','Celkem (Kč)']);
+  p.mat.forEach(function(m){var c=parseFloat(prices['m|'+m.n])||0;rows.push([m.n,m.q,m.u,c?num(c):'',c?num(c*m.q):'']);});
+  WORK.forEach(function(w){var hrs=parseFloat(prices['w|'+w[1]])||0;rows.push([w[0],num(hrs),'hod',budget.sazba?num(budget.sazba):'',budget.sazba?num(hrs*budget.sazba):'']);});
+  rows.push([]);rows.push(['Materiál',num(budget.mat)]);rows.push(['Práce',num(budget.work)]);rows.push(['Marže',num(budget.mz)]);rows.push(['Celkem bez DPH',num(budget.bez)]);rows.push(['DPH '+budget.dph+' %',num(budget.d)]);rows.push(['Celkem s DPH',num(budget.tot)]);
+  var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';')}).join('\r\n');
+  try{var b=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kalkulacka-bytu.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){alert('Export se nepodařil.');}
+ }
+ renderRooms();
+ window.__pe={run:run,getRooms:function(){return rooms},getPlan:function(){return lastPlan}};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bonus 1 · Automatický rozpočet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F5F7FB;color:#12233F;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:Poppins,Inter,system-ui,sans-serif;color:#0B2A5B;margin:0 0 .5rem;line-height:1.25}
+.pe-top{background:#0B2A5B;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pe-top b{font-family:Poppins,Inter,sans-serif;font-size:15px;letter-spacing:.2px}
+.pe-top span{font-size:12px;color:#E8BB4C;font-weight:600}
+.pe-wrap{max-width:760px;margin:0 auto;padding:16px}
+.pe-card{background:#fff;border:1px solid #D5DCE7;border-radius:14px;padding:16px;margin-bottom:16px;break-inside:avoid}
+.pe-lead{color:#56627A;margin:0 0 .75rem}
+.pe-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:560px){.pe-grid{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:13px;font-weight:600;color:#12233F;margin-bottom:4px}
+input,select{width:100%;min-height:44px;padding:8px 10px;font:inherit;border:1px solid #D5DCE7;border-radius:10px;background:#fff;color:#12233F}
+input:focus,select:focus,button:focus-visible{outline:3px solid #F5A200;outline-offset:1px}
+.pe-btn{min-height:46px;padding:10px 18px;border:0;border-radius:10px;background:#F5A200;color:#0B2A5B;font:700 16px Poppins,Inter,sans-serif;cursor:pointer;width:100%}
+.pe-btn.sec{background:#E3EAF5;font-weight:600}
+.pe-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pe-actions .pe-btn{flex:1 1 180px}
+.pe-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.pe-kpi{background:#E3EAF5;border-radius:12px;padding:12px}
+.pe-kpi small{display:block;color:#56627A;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.pe-kpi strong{font:700 22px Poppins,Inter,sans-serif;color:#0B2A5B;overflow-wrap:anywhere}
+.pe-kpi.full{grid-column:1/-1}
+.pe-ok{background:#E6F3EC;border-left:5px solid #2E7D5B;padding:10px 12px;border-radius:8px;margin:8px 0}
+.pe-warn{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 12px;border-radius:8px;margin:8px 0;color:#7A1812}
+.pe-note{background:#FFF3D6;border-left:5px solid #E8BB4C;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.pe-small{font-size:13px;color:#56627A}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #D5DCE7;padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#E3EAF5;color:#0B2A5B}
+.pe-scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600;color:#0B2A5B;min-height:44px;display:flex;align-items:center}
+.pe-hidden{display:none}
+@media print{
+ @page{size:210mm 297mm;margin:0}
+ body{background:#fff;padding:14mm}
+ .pe-btn,.pe-actions,.pe-form{display:none!important}
+ .pe-top{background:#fff;color:#0B2A5B;border-bottom:2px solid #0B2A5B;padding:0 0 6px}
+ .pe-card{border:1px solid #bbb}
+}
+
+.pe-line{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;border:1px solid #D5DCE7;border-radius:12px;padding:10px;margin-bottom:10px;background:#F5F7FB}
+.pe-line .nm{grid-column:1/-1}
+.pe-line .sum{text-align:right;font-weight:700;color:#0B2A5B;align-self:center}
+.pe-x{background:none;border:0;color:#B3261E;font-weight:700;cursor:pointer;min-height:44px;min-width:44px}
+@media(min-width:620px){.pe-line{grid-template-columns:3fr 1fr 1.2fr 1.2fr 44px}.pe-line .nm{grid-column:auto}}
+.pe-tot{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px}
+.pe-tot.big{font:700 20px Poppins,Inter,sans-serif;color:#0B2A5B;border-top:2px solid #0B2A5B;margin-top:6px;padding-top:10px}
+.pe-sec{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pe-sec h2{margin:0}
+.pe-add{min-height:44px;padding:8px 14px;border:2px dashed #0B2A5B;background:#fff;color:#0B2A5B;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer}
+.pe-status{font-size:13px;color:#56627A;min-height:20px}
+.pe-badge{display:inline-block;background:#FFF3D6;border:1px solid #E8BB4C;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:#0B2A5B}
+@media print{.pe-add,.pe-x,.pe-hide-print{display:none!important}input,select{border:0!important;padding:0!important;min-height:0!important}}
+</style>
+</head>
+<body>
+<div class="pe-top"><b>Příručka elektrikáře · Česká edice</b><span>Bonus 1</span></div>
+<div class="pe-wrap">
+ <div class="pe-card">
+  <h1>Automatický rozpočet</h1>
+  <p class="pe-lead">Zapiš práce (hodiny × sazba), materiál (ks × cena), režii, marži a DPH. Součty se přepočítávají samy. Data se ukládají jen v tomto prohlížeči.</p>
+  <div class="pe-note">Ceny jsou prázdné: doplň své vlastní. Tlačítko s příkladem vloží jen <span class="pe-badge">ilustrativní</span> čísla, která nahradíš svými. Sazbu DPH ověř u svého účetního; 12 % se týká bytové výstavby, jinak 21 %. Není to daňové poradenství.</div>
+  <div class="pe-actions pe-hide-print"><button class="pe-btn sec" id="demo" type="button">Vložit ilustrativní příklad</button><button class="pe-btn sec" id="clr" type="button">Vymazat vše</button></div>
+  <p class="pe-status" id="status"></p>
+ </div>
+
+ <div class="pe-card">
+  <h2>Zakázka</h2>
+  <div class="pe-grid">
+   <div><label for="zak">Zákazník / zakázka</label><input id="zak" type="text" placeholder="např. rekonstrukce koupelny"></div>
+   <div><label for="dat">Datum</label><input id="dat" type="date"></div>
+   <div><label for="sazba">Výchozí hodinová sazba (Kč / hod)</label><input id="sazba" type="number" inputmode="decimal" min="0" step="any" placeholder="tvoje sazba"></div>
+  </div>
+ </div>
+
+ <div class="pe-card"><div class="pe-sec"><h2>Práce</h2><button class="pe-add" data-add="prace" type="button">+ Přidat práci</button></div><div id="l_prace"></div></div>
+ <div class="pe-card"><div class="pe-sec"><h2>Materiál</h2><button class="pe-add" data-add="mat" type="button">+ Přidat materiál</button></div><div id="l_mat"></div></div>
+ <div class="pe-card"><div class="pe-sec"><h2>Ostatní (doprava, drobnosti)</h2><button class="pe-add" data-add="ost" type="button">+ Přidat položku</button></div><div id="l_ost"></div></div>
+
+ <div class="pe-card">
+  <h2>Režie, marže a DPH</h2>
+  <div class="pe-grid">
+   <div><label for="rez">Režie (%)</label><input id="rez" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+   <div><label for="mar">Marže (%)</label><input id="mar" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+   <div><label for="dph">DPH</label><select id="dph"><option value="21">21 % (základní sazba)</option><option value="12">12 % (snížená — bytová výstavba)</option><option value="0">Neplátce DPH</option></select></div>
+  </div>
+  <p class="pe-small">Režie se počítá z práce, materiálu a ostatního. Marže se počítá z částky včetně režie.</p>
+  <div id="tot"></div>
+  <div class="pe-actions pe-hide-print"><button class="pe-btn" onclick="window.print()" type="button">Tisk / Uložit jako PDF</button><button class="pe-btn sec" id="csv" type="button">Exportovat CSV</button></div>
+ </div>
+
+ <div class="pe-card">
+  <h2>Další krok</h2>
+  <p>Pošli zákazníkovi vytištěný rozpočet a podle Průvodce „Jak stanovit svou cenu“ si ověř, že tvá sazba pokrývá čas, nářadí i rezervu.</p>
+ </div>
+</div>
+
+<script id="logic">
+(function(root){
+ function n(v){v=parseFloat(String(v).replace(",","."));return isFinite(v)&&v>0?v:0;}
+ /* state: {sazba, rez, mar, dph, prace:[{t,q,p}], mat:[{t,q,p}], ost:[{t,q,p}]} */
+ function compute(s){
+  var def=n(s.sazba);
+  var prace=0,mat=0,ost=0;
+  (s.prace||[]).forEach(function(r){var p=n(r.p)||def;prace+=n(r.q)*p;});
+  (s.mat||[]).forEach(function(r){mat+=n(r.q)*n(r.p);});
+  (s.ost||[]).forEach(function(r){ost+=n(r.q)*n(r.p);});
+  var zaklad=prace+mat+ost, rez=zaklad*n(s.rez)/100, po=zaklad+rez, mar=po*n(s.mar)/100, bez=po+mar;
+  var sazba=(s.dph===0||s.dph==="0")?0:(String(s.dph)==="12"?12:21);
+  var dph=bez*sazba/100;
+  return {prace:prace,mat:mat,ost:ost,zaklad:zaklad,rez:rez,mar:mar,bez:bez,dphSazba:sazba,dph:dph,celkem:bez+dph,rowPrace:function(r){return n(r.q)*(n(r.p)||def);}};
+ }
+ var api={compute:compute,n:n};
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PE_BUD=api;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+
+<script>
+(function(){
+ var B=window.PE_BUD,$=function(id){return document.getElementById(id)};
+ var KEY="pe-bonus1-rozpocet-v1";
+ var S={zak:"",dat:"",sazba:"",rez:"",mar:"",dph:"21",prace:[],mat:[],ost:[]};
+ var storeOk=true;
+ function fmt(x){return Number(x).toLocaleString("cs-CZ",{minimumFractionDigits:2,maximumFractionDigits:2})+" Kč";}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+ function setStatus(t){$("status").textContent=t;}
+ function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));setStatus("Uloženo v tomto prohlížeči.");}
+  catch(e){storeOk=false;setStatus("Ukládání v prohlížeči není dostupné (např. anonymní režim). Rozpočet exportuj do CSV nebo vytiskni.");}
+ }
+ function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"){["zak","dat","sazba","rez","mar","dph"].forEach(function(k){if(o[k]!=null)S[k]=o[k];});["prace","mat","ost"].forEach(function(k){if(Array.isArray(o[k]))S[k]=o[k].map(function(r){return {t:String(r.t||""),q:r.q==null?"":r.q,p:r.p==null?"":r.p}});});setStatus("Načten dříve uložený rozpočet.");}}}
+  catch(e){storeOk=false;setStatus("Ukládání v prohlížeči není dostupné. Rozpočet exportuj do CSV nebo vytiskni.");}
+ }
+ var LAB={prace:["Popis práce","Hodiny","Sazba (Kč/hod)"],mat:["Popis materiálu","Ks","Cena / ks (Kč)"],ost:["Popis","Množství","Cena / jedn. (Kč)"]};
+ function renderList(k){
+  var h="";
+  S[k].forEach(function(r,i){
+   h+='<div class="pe-line"><div class="nm"><label>'+LAB[k][0]+'</label><input type="text" data-k="'+k+'" data-i="'+i+'" data-f="t" value="'+esc(r.t)+'"></div>'+
+    '<div><label>'+LAB[k][1]+'</label><input type="number" inputmode="decimal" min="0" step="any" data-k="'+k+'" data-i="'+i+'" data-f="q" value="'+esc(r.q)+'"></div>'+
+    '<div><label>'+LAB[k][2]+'</label><input type="number" inputmode="decimal" min="0" step="any" data-k="'+k+'" data-i="'+i+'" data-f="p" value="'+esc(r.p)+'"'+(k==="prace"?' placeholder="výchozí"':'')+'></div>'+
+    '<div class="sum" id="s_'+k+'_'+i+'">—</div><button class="pe-x" data-del="'+k+','+i+'" type="button" aria-label="Smazat řádek">✕</button></div>';
+  });
+  $("l_"+k).innerHTML=h||'<p class="pe-small">Zatím prázdné. Přidej řádek tlačítkem nahoře.</p>';
+ }
+ function renderAll(){["prace","mat","ost"].forEach(renderList);["zak","dat","sazba","rez","mar","dph"].forEach(function(k){$(k).value=S[k];});recalc();}
+ function recalc(){
+  var c=B.compute(S);
+  ["prace","mat","ost"].forEach(function(k){S[k].forEach(function(r,i){
+   var el=$("s_"+k+"_"+i);if(!el)return;
+   var v=k==="prace"?c.rowPrace(r):B.n(r.q)*B.n(r.p);el.textContent=v?fmt(v):"—";
+  });});
+  $("tot").innerHTML=[["Práce",c.prace],["Materiál",c.mat],["Ostatní",c.ost],["Základ",c.zaklad],["Režie ("+(B.n(S.rez)||0)+" %)",c.rez],["Marže ("+(B.n(S.mar)||0)+" %)",c.mar],["Celkem bez DPH",c.bez],["DPH "+c.dphSazba+" %",c.dph]].map(function(x){return '<div class="pe-tot"><span>'+x[0]+'</span><span>'+fmt(x[1])+'</span></div>'}).join("")+
+   '<div class="pe-tot big"><span>Celkem s DPH</span><span>'+fmt(c.celkem)+'</span></div>';
+  return c;
+ }
+ var timer=null;
+ function onInput(e){
+  var t=e.target;
+  if(t.hasAttribute("data-k")){S[t.getAttribute("data-k")][+t.getAttribute("data-i")][t.getAttribute("data-f")]=t.value;}
+  else if(["zak","dat","sazba","rez","mar","dph"].indexOf(t.id)>=0){S[t.id]=t.value;}
+  else return;
+  recalc();clearTimeout(timer);timer=setTimeout(save,300);
+ }
+ document.addEventListener("input",onInput);document.addEventListener("change",onInput);
+ document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.hasAttribute("data-add")){var k=t.getAttribute("data-add");S[k].push({t:"",q:"",p:""});renderList(k);recalc();save();}
+  else if(t.hasAttribute("data-del")){var p=t.getAttribute("data-del").split(",");S[p[0]].splice(+p[1],1);renderList(p[0]);recalc();save();}
+ });
+ $("clr").addEventListener("click",function(){S={zak:"",dat:"",sazba:"",rez:"",mar:"",dph:"21",prace:[],mat:[],ost:[]};renderAll();save();});
+ $("demo").addEventListener("click",function(){
+  S.sazba="100";S.rez="10";S.mar="15";S.dph="21";
+  S.prace=[{t:"Výměna zásuvky (ilustrativní)",q:"1",p:""},{t:"Nový okruh (ilustrativní)",q:"4",p:""}];
+  S.mat=[{t:"Zásuvka (ilustrativní)",q:"1",p:"50"},{t:"Kabel, m (ilustrativní)",q:"20",p:"10"}];
+  S.ost=[{t:"Doprava (ilustrativní)",q:"1",p:"100"}];
+  renderAll();save();
+ });
+ function cell(v){v=String(v==null?"":v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+ function num(v){return String(Math.round(v*100)/100).replace(".",",");}
+ $("csv").addEventListener("click",function(){
+  var c=B.compute(S),rows=[["Rozpočet",S.zak,S.dat],[],["Typ","Popis","Množství","Cena / jedn. (Kč)","Celkem (Kč)"]];
+  var def=B.n(S.sazba);
+  [["Práce","prace"],["Materiál","mat"],["Ostatní","ost"]].forEach(function(g){S[g[1]].forEach(function(r){
+   var p=g[1]==="prace"?(B.n(r.p)||def):B.n(r.p);rows.push([g[0],r.t,num(B.n(r.q)),p?num(p):"",num(B.n(r.q)*p)]);});});
+  rows.push([]);
+  [["Práce",c.prace],["Materiál",c.mat],["Ostatní",c.ost],["Režie "+(B.n(S.rez)||0)+" %",c.rez],["Marže "+(B.n(S.mar)||0)+" %",c.mar],["Celkem bez DPH",c.bez],["DPH "+c.dphSazba+" %",c.dph],["Celkem s DPH",c.celkem]].forEach(function(x){rows.push([x[0],"","","",num(x[1])]);});
+  var csv="\ufeff"+rows.map(function(r){return r.map(cell).join(";")}).join("\r\n");
+  try{var b=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rozpocet.csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){alert("Export se nepodařil.");}
+ });
+ load();
+ if(!S.prace.length&&!S.mat.length&&!S.ost.length){S.prace=[{t:"",q:"",p:""}];S.mat=[{t:"",q:"",p:""}];}
+ renderAll();
+ window.__pe={S:function(){return S},recalc:recalc};
+})();
+</script>
+</body>
+</html>

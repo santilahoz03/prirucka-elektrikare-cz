@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bonus 7 · Kalkulačka okruhů a kabelů</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F5F7FB;color:#12233F;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:Poppins,Inter,system-ui,sans-serif;color:#0B2A5B;margin:0 0 .5rem;line-height:1.25}
+.pe-top{background:#0B2A5B;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pe-top b{font-family:Poppins,Inter,sans-serif;font-size:15px;letter-spacing:.2px}
+.pe-top span{font-size:12px;color:#E8BB4C;font-weight:600}
+.pe-wrap{max-width:760px;margin:0 auto;padding:16px}
+.pe-card{background:#fff;border:1px solid #D5DCE7;border-radius:14px;padding:16px;margin-bottom:16px;break-inside:avoid}
+.pe-lead{color:#56627A;margin:0 0 .75rem}
+.pe-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:560px){.pe-grid{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:13px;font-weight:600;color:#12233F;margin-bottom:4px}
+input,select{width:100%;min-height:44px;padding:8px 10px;font:inherit;border:1px solid #D5DCE7;border-radius:10px;background:#fff;color:#12233F}
+input:focus,select:focus,button:focus-visible{outline:3px solid #F5A200;outline-offset:1px}
+.pe-btn{min-height:46px;padding:10px 18px;border:0;border-radius:10px;background:#F5A200;color:#0B2A5B;font:700 16px Poppins,Inter,sans-serif;cursor:pointer;width:100%}
+.pe-btn.sec{background:#E3EAF5;font-weight:600}
+.pe-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pe-actions .pe-btn{flex:1 1 180px}
+.pe-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.pe-kpi{background:#E3EAF5;border-radius:12px;padding:12px}
+.pe-kpi small{display:block;color:#56627A;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.pe-kpi strong{font:700 22px Poppins,Inter,sans-serif;color:#0B2A5B;overflow-wrap:anywhere}
+.pe-kpi.full{grid-column:1/-1}
+.pe-ok{background:#E6F3EC;border-left:5px solid #2E7D5B;padding:10px 12px;border-radius:8px;margin:8px 0}
+.pe-warn{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 12px;border-radius:8px;margin:8px 0;color:#7A1812}
+.pe-note{background:#FFF3D6;border-left:5px solid #E8BB4C;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.pe-small{font-size:13px;color:#56627A}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #D5DCE7;padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#E3EAF5;color:#0B2A5B}
+.pe-scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600;color:#0B2A5B;min-height:44px;display:flex;align-items:center}
+.pe-hidden{display:none}
+@media print{
+ @page{size:210mm 297mm;margin:0}
+ body{background:#fff;padding:14mm}
+ .pe-btn,.pe-actions,.pe-form{display:none!important}
+ .pe-top{background:#fff;color:#0B2A5B;border-bottom:2px solid #0B2A5B;padding:0 0 6px}
+ .pe-card{border:1px solid #bbb}
+}
+</style>
+</head>
+<body>
+<div class="pe-top"><b>Příručka elektrikáře · Česká edice</b><span>Bonus 7</span></div>
+<div class="pe-wrap">
+ <div class="pe-card">
+  <h1>Kalkulačka okruhů a kabelů</h1>
+  <p class="pe-lead">Zadej příkon, délku vedení a způsob uložení. Dostaneš doporučený jistič, průřez vodiče a úbytek napětí.</p>
+  <div class="pe-note"><strong>Orientační výpočet — ověř podle aktuálních norem a dokumentace výrobce.</strong> Ověř podle aktuálního znění norem; obsah je pomůcka, ne revizní zpráva. Práce na elektrických zařízeních smí provádět jen osoba s odpovídající odbornou způsobilostí (NV 194/2022 Sb.). Nikdy nepracuj pod napětím.</div>
+  <form class="pe-form" id="f" onsubmit="return false" novalidate>
+   <div class="pe-grid">
+    <div><label for="odv">Odvětví okruhu</label>
+     <select id="odv"><option value="svetlo">Světlo</option><option value="zasuvka">Zásuvka</option><option value="spotrebic" selected>Spotřebič</option></select></div>
+    <div><label for="p">Příkon (W)</label><input id="p" type="number" inputmode="decimal" min="1" step="any" value="3500"></div>
+    <div><label for="nap">Napětí / fáze</label>
+     <select id="nap"><option value="1f">230 V · 1fázové</option><option value="3f">400 V · 3fázové</option></select></div>
+    <div><label for="l">Délka vedení (m)</label><input id="l" type="number" inputmode="decimal" min="1" step="any" value="15"></div>
+    <div><label for="u">Způsob uložení</label>
+     <select id="u">
+      <option value="trubka">V trubce ve zdi</option>
+      <option value="omitka" selected>Pod omítkou</option>
+      <option value="povrch">Na povrchu</option>
+      <option value="zem">V zemi</option>
+     </select></div>
+    <div><label for="cos">Účiník cos φ</label><input id="cos" type="number" inputmode="decimal" min="0.5" max="1" step="0.01" value="1"></div>
+   </div>
+   <div class="pe-actions"><button class="pe-btn" id="go" type="button">Spočítat</button><button class="pe-btn sec" type="button" onclick="window.print()">Tisk / Uložit jako PDF</button></div>
+  </form>
+ </div>
+
+ <div class="pe-card" id="out" aria-live="polite"><p class="pe-small">Výsledek se zobrazí po stisknutí „Spočítat“.</p></div>
+
+ <div class="pe-card" data-validar="tecnico-checo">
+  <h2>Tabulka proudové zatížitelnosti použitá v kalkulačce</h2>
+  <p class="pe-small">Zjednodušené hodnoty Iz (A) pro měděné jádro, izolace PVC, okolní teplota 30 °C, bez snížení pro svazkování. Orientační pomůcka — <strong>ověř podle ČSN 33 2000-5-52 a dokumentace výrobce kabelu</strong>.</p>
+  <div class="pe-scroll"><table id="tbl"></table></div>
+  <p class="pe-small">Další předpoklady: měď, γ = 48 m/(Ω·mm²) (provozní teplota), cos φ dle zadání, jistič charakteristiky B. Světlo: max. B10 a min. 1,5 mm². Zásuvka: max. B16 a min. 2,5 mm². Od jističe B16 výše se bere min. 2,5 mm². Maximální úbytek napětí 3 %. Nekontroluje se impedance smyčky ani vypínací čas.</p>
+ </div>
+
+ <div class="pe-card">
+  <h2>Další krok</h2>
+  <p>Až budeš mít okruh spočítaný, zapiš ho do tabulky okruhů projektu a pokračuj kontrolním seznamem v Příručce elektrikáře. Celý byt najednou spočítá nástroj „Kalkulačka celého bytu“.</p>
+ </div>
+</div>
+
+<script id="logic">
+(function(root){
+ var SECTIONS=[1.5,2.5,4,6,10];
+ var BREAKERS=[6,10,16,20,25,32,40,50,63];
+ /* data-validar="tecnico-checo": zjednodušené Iz (A), Cu/PVC, 30 °C; [mm2: 1,5 2,5 4 6 10] */
+ var IZ={
+  trubka:{n:"V trubce ve zdi",2:[14.5,19.5,26,34,46],3:[13,17.5,23,31,42]},
+  omitka:{n:"Pod omítkou",2:[14,18.5,25,32,43],3:[13,17.5,23,29,39]},
+  povrch:{n:"Na povrchu",2:[19.5,27,36,46,63],3:[17.5,24,32,41,57]},
+  zem:{n:"V zemi",2:[22,29,38,47,63],3:[18,24,31,39,52]}
+ };
+ var GAMMA=48, DU_MAX=3;
+ function fmt(x,d){return Number(x).toLocaleString("cs-CZ",{minimumFractionDigits:d==null?0:d,maximumFractionDigits:d==null?0:d});}
+ function calc(o){
+  var notes=[], warns=[];
+  var P=+o.P, L=+o.L, cos=+o.cos||1, phase=o.phase, type=o.type, m=o.method;
+  if(!(P>0)||!(L>0)||!IZ[m]) return {error:"Zadej kladný příkon a délku vedení."};
+  if(!(cos>=0.5&&cos<=1)) cos=1;
+  if(phase==="3f"&&type!=="spotrebic"){phase="1f";notes.push("Okruhy světel a zásuvek se v bytě a domě zapojují jednofázově (230 V). Počítáno jako 1fázový okruh.");}
+  var n3=phase==="3f", U=n3?400:230;
+  var Ib=n3?P/(Math.sqrt(3)*U*cos):P/(U*cos);
+  var cap=type==="svetlo"?10:(type==="zasuvka"?16:63);
+  var minIn=type==="svetlo"?10:(type==="zasuvka"?16:6);
+  var minS=type==="svetlo"?0:(type==="zasuvka"?1:0);
+  var In=null;
+  for(var i=0;i<BREAKERS.length;i++){ if(BREAKERS[i]>=Ib&&BREAKERS[i]>=minIn){In=BREAKERS[i];break;} }
+  if(In==null||In>cap){
+   var maxI=cap*(n3?Math.sqrt(3)*U*cos:U*cos);
+   return {error:"Proud "+fmt(Ib,1)+" A je pro "+(type==="svetlo"?"světelný okruh":"zásuvkový okruh")+" příliš velký (strop B"+cap+"). Rozděl zátěž na více okruhů (max. cca "+fmt(maxI,0)+" W na okruh), nebo zvol odvětví „Spotřebič“ pro samostatný okruh.",Ib:Ib};
+  }
+  if(In>=16&&minS<1) minS=1; // od B16 vždy min. 2,5 mm² (konvence)
+  var col=IZ[m][n3?3:2], chosen=-1, byIz=-1, du=0, duPct=0;
+  for(var k=minS;k<SECTIONS.length;k++){
+   if(col[k]<In) continue;
+   if(byIz<0) byIz=k;
+   var d=n3?Math.sqrt(3)*Ib*L*cos/(GAMMA*SECTIONS[k]):2*Ib*L*cos/(GAMMA*SECTIONS[k]);
+   var pct=d/U*100;
+   if(pct<=DU_MAX){chosen=k;du=d;duPct=pct;break;}
+  }
+  var dropWarn=false;
+  if(chosen<0){
+   if(byIz<0) return {error:"Ani vodič 10 mm² nevyhoví jističi B"+In+" v tomto uložení. Zvol jiný způsob uložení, kratší trasu nebo konzultuj s oprávněným technikem.",Ib:Ib};
+   chosen=SECTIONS.length-1; // největší nabízený
+   du=n3?Math.sqrt(3)*Ib*L*cos/(GAMMA*10):2*Ib*L*cos/(GAMMA*10); duPct=du/U*100; dropWarn=true;
+   warns.push("Úbytek napětí přesahuje "+DU_MAX+" % i u 10 mm². Trasa je příliš dlouhá pro tuto kalkulačku — navrhni větší průřez podle projektu.");
+  }
+  var S=SECTIONS[chosen];
+  var sizingNote=(chosen>byIz)?"Průřez byl zvětšen kvůli úbytku napětí (nad "+DU_MAX+" % by byl menší průřez nevyhovující).":"";
+  if(sizingNote) notes.push(sizingNote);
+  var Sstr=String(S).replace(".",",");
+  return {phase:phase,n3:n3,U:U,Ib:Ib,In:In,S:S,Iz:col[chosen],du:du,duPct:duPct,dropWarn:dropWarn,
+   breaker:(n3?"3× ":"1× ")+"B"+In,
+   cable:"CYKY-J "+(n3?"5":"3")+"×"+Sstr+" mm²",
+   notes:notes,warns:warns};
+ }
+ var api={calc:calc,IZ:IZ,SECTIONS:SECTIONS,BREAKERS:BREAKERS,fmt:fmt};
+ if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.PE_CALC=api;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var C=window.PE_CALC, fmt=C.fmt;
+ // tabulka Iz
+ var t='<tr><th>Způsob uložení</th><th>Zatížené žíly</th>'+C.SECTIONS.map(function(s){return '<th>'+String(s).replace(".",",")+' mm²</th>'}).join('')+'</tr>';
+ Object.keys(C.IZ).forEach(function(k){[2,3].forEach(function(n){
+  t+='<tr><td>'+C.IZ[k].n+'</td><td>'+n+'</td>'+C.IZ[k][n].map(function(v){return '<td>'+fmt(v,1)+'</td>'}).join('')+'</tr>';
+ });});
+ $('tbl').innerHTML=t;
+ function sync(){
+  var odv=$('odv').value;
+  var nap=$('nap');
+  if(odv!=='spotrebic'){nap.value='1f';nap.disabled=true;} else nap.disabled=false;
+ }
+ function run(){
+  var r=C.calc({P:$('p').value,phase:$('nap').value,L:$('l').value,method:$('u').value,type:$('odv').value,cos:$('cos').value});
+  var o=$('out');
+  if(r.error){o.innerHTML='<h2>Výsledek</h2><div class="pe-warn">'+r.error+'</div>';return;}
+  var h='<h2>Výsledek</h2><div class="pe-res">'+
+   '<div class="pe-kpi"><small>Jistič</small><strong>'+r.breaker+'</strong></div>'+
+   '<div class="pe-kpi"><small>Průřez vodiče</small><strong>'+fmt(r.S,1).replace(/,0$/,'')+' mm²</strong></div>'+
+   '<div class="pe-kpi full"><small>Kabel</small><strong>'+r.cable+'</strong></div>'+
+   '<div class="pe-kpi"><small>Provozní proud Ib</small><strong>'+fmt(r.Ib,1)+' A</strong></div>'+
+   '<div class="pe-kpi"><small>Úbytek napětí</small><strong>'+fmt(r.duPct,2)+' % ('+fmt(r.du,1)+' V)</strong></div></div>';
+  if(r.duPct>3) h+='<div class="pe-warn"><strong>Pozor: úbytek napětí je nad 3 %.</strong> Zvětši průřez, zkrať trasu nebo rozděl okruh.</div>';
+  else h+='<div class="pe-ok">Úbytek napětí je v limitu 3 %. Zatížitelnost vodiče vyhoví jističi (Iz = '+fmt(r.Iz,1)+' A ≥ In = '+r.In+' A).</div>';
+  r.warns.forEach(function(w){h+='<div class="pe-warn">'+w+'</div>';});
+  r.notes.forEach(function(w){h+='<div class="pe-note">'+w+'</div>';});
+  h+='<p class="pe-small" data-validar="tecnico-checo"><strong>Orientační výpočet — ověř podle aktuálních norem a dokumentace výrobce.</strong> Ověř podle aktuálního znění norem; obsah je pomůcka, ne revizní zpráva. Výpočet neřeší impedanci smyčky, vypínací čas ani svazkování kabelů.</p>';
+  o.innerHTML=h;
+ }
+ $('odv').addEventListener('change',sync);
+ $('go').addEventListener('click',run);
+ sync(); run();
+})();
+</script>
+</body>
+</html>
